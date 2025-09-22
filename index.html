@@ -1,0 +1,161 @@
+<!doctype html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device_width">
+	<link
+	  rel="stylesheet"
+	  href="https://pyscript.net/alpha/pyscript.css" />
+	<script defer src="https://pyscript.net/alpha/pyscript.js"></script>
+</head>
+<body>
+	<body>
+    <py-script>
+      	import os
+		from PyQt5.QtWidgets import QApplication, QInputDialog, QFileDialog, QMessageBox
+		from PIL import Image, ImageDraw, ImageFont
+		import sys
+
+
+		# check aspect ratio, crop to 1:1
+		def crop_image(image):
+		    width, height = image.size
+		    if width == height:
+		        return image
+		    if width>height:
+		        offset = int(abs(height - width) / 2)
+		        image = image.crop([offset,0,width-offset,height])
+		        return image
+		    else:
+		        offset = int(abs(height - width) / 2)
+		        image = image.crop([0,offset,width,height-offset])
+		    return image
+
+		def run(show, name, dia, plantilla, background, tipus):
+		    # Open background and overlay images
+
+		    #background = crop_image(Image.open("/Users/neusabellan97/Desktop/background1.jpg"))
+		    def resource_path(relative_path):
+		        """ Get absolute path to resource, works for dev and for PyInstaller """
+		        if hasattr(sys, '_MEIPASS'):
+		            # Running as PyInstaller bundle
+		            base_path = sys._MEIPASS
+		        else:
+		            # Running as script
+		            base_path = os.path.abspath(".")
+
+		        return os.path.join(base_path, relative_path)
+		    if tipus[0]=='Post':
+		        if plantilla[0]=='Blanca':
+		            overlay = Image.open(resource_path("src/template/post/overlay1.png"))
+		            print(resource_path("src/template/post/overlay1.png"))
+
+		        else:
+		            overlay = Image.open(resource_path("src/template/post/overlay2.png"))
+		            resource_path("src/template/post/overlay2.png")
+		    else:
+		        if plantilla[0]=='Blanca':
+		            overlay = Image.open(resource_path("src/template/story/overlay1.png"))
+		            resource_path("src/template/story/overlay1.png")
+		        else:
+		            overlay = Image.open(resource_path("src/template/story/overlay2.png"))
+		            resource_path("src/template/story/overlay2.png")
+
+		    # Crop image to fit the overlay
+		    overlay_size = overlay.size
+		    background = background.crop(
+		        (round((background.size[0] - overlay_size[0]) / 2), round((background.size[1] - overlay_size[1]) / 2),
+		         overlay_size[0] + round((background.size[0] - overlay_size[0]) / 2),
+		         overlay_size[1] + round((background.size[1] - overlay_size[1]) / 2)))
+
+		    # Paste the overlay onto the background
+		    background.paste(overlay, overlay)
+
+		    # ADD SHOW, DAY AND HOST
+		    # Call draw Method to add 2D graphics in an image
+		    I1 = ImageDraw.Draw(background)
+
+		    # Custom font style and font size
+		    print(resource_path('src/font/Favorit_Regular.ttf'))
+		    myFont = ImageFont.truetype(resource_path('src/font/Favorit_Regular.ttf'), 65)
+		    myFont2 = ImageFont.truetype(resource_path('src/font/Favorit_Regular.ttf'), 55)
+		    myFont3 = ImageFont.truetype(resource_path('src/font/Favorit_Regular.ttf'), 45)
+
+		    # Add Text to an image
+		    if tipus[0]=='Post':
+		        if plantilla[0]=='Blanca':  # chose option, black or white template
+		            I1.text((51, 1015), show, font=myFont, fill=(255, 255, 255))
+		            I1.text((51, 1082), "w/ " + name, font=myFont2, fill=(255, 255, 255))
+		            I1.text((51, 1152), dia[0:2], font=myFont3, fill=(255, 255, 255))
+		            I1.text((293.5, 1152), "//", font=myFont3, fill=(255, 255, 255))
+		            I1.text((504, 1152), dia[3:5], font=myFont3, fill=(255, 255, 255))
+		            I1.text((746.5, 1152), "//", font=myFont3, fill=(255, 255, 255))
+		            I1.text((973, 1152), dia[6:8], font=myFont3, fill=(255, 255, 255))
+
+		        else:
+		            I1.text((51, 830), show, font=myFont, fill=(0, 0, 0))
+		            I1.text((51, 900), "w/ " + name, font=myFont2, fill=(0, 0, 0))
+		            I1.text((51, 990), dia[0:2], font=myFont3, fill=(0, 0, 0))
+		            I1.text((293.5, 990), "//", font=myFont3, fill=(0, 0, 0))
+		            I1.text((504, 990), dia[3:5], font=myFont3, fill=(0, 0, 0))
+		            I1.text((746.5, 990), "//", font=myFont3, fill=(0, 0, 0))
+		            I1.text((973, 990), dia[6:8], font=myFont3, fill=(0, 0, 0))
+
+		    else:
+		        if plantilla[0]=='Blanca':  # chose option, black or white template
+		            I1.text((51, 1265), show, font=myFont, fill=(255, 255, 255))
+		            I1.text((51, 1337), "w/ " + name, font=myFont2, fill=(255, 255, 255))
+		            I1.text((51, 1432), dia[0:2], font=myFont3, fill=(255, 255, 255))
+		            I1.text((293.5, 1432), "//", font=myFont3, fill=(255, 255, 255))
+		            I1.text((504, 1432), dia[3:5], font=myFont3, fill=(255, 255, 255))
+		            I1.text((746.5, 1432), "//", font=myFont3, fill=(255, 255, 255))
+		            I1.text((973, 1432), dia[6:8], font=myFont3, fill=(255, 255, 255))
+
+		        else:
+		            I1.text((51, 1265), show, font=myFont, fill=(0, 0, 0))
+		            I1.text((51, 1337), "w/ " + name, font=myFont2, fill=(0, 0, 0))
+		            I1.text((51, 1432), dia[0:2], font=myFont3, fill=(0, 0, 0))
+		            I1.text((293.5, 1432), "//", font=myFont3, fill=(0, 0, 0))
+		            I1.text((504, 1432), dia[3:5], font=myFont3, fill=(0, 0, 0))
+		            I1.text((746.5, 1432), "//", font=myFont3, fill=(0, 0, 0))
+		            I1.text((973, 1432), dia[6:8], font=myFont3, fill=(0, 0, 0))
+
+
+		    desktop = os.path.join(os.path.join(os.path.expanduser('~')), 'Desktop')
+		    print(str(desktop))
+		    background.save(str(desktop) + "/export_dublab.jpg")
+
+
+		app = QApplication(sys.argv)
+
+		#chose template
+		options = ["Blanca", "Negra"]
+		plantilla = QInputDialog.getItem(None, "Info", "Escull tipus de plantilla", options, 0, False)
+
+		#chose template
+		tipus = ["Post", "Story"]
+		tipus = QInputDialog.getItem(None, "Info", "Escull quin output vols", tipus, 0, False)
+
+		#chose pic
+		dir=QFileDialog.getOpenFileName(None,'Selecciona la teva foto')
+		background= crop_image(Image.open(str(dir[0])))
+
+		#answers
+		show, ok = QInputDialog.getText(None,'Info' , "Nom del show")
+		name, ok = QInputDialog.getText(None, "Info", "Host")
+		dia, ok = QInputDialog.getText(None, "Info", "dd/mm/yy")
+		QMessageBox.information(None, "Fet!", "Fet! Se't guardarà a l'escriptori")
+
+
+
+		if ok and name and show and dia:
+		    run(show, name, dia, plantilla, background, tipus)
+
+
+		else:
+		    print("ERROR, torna a intentar-ho")
+
+    
+    </py-script>
+</body>
+</body>
+</html>
